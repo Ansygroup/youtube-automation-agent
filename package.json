@@ -17,7 +17,7 @@
     "agent:analytics": "node agents/analytics-optimization-agent.js",
     "workflow:daily": "node workflows/daily-content-pipeline.js",
     "workflow:weekly": "node workflows/weekly-strategy-review.js",
-    "db:init": "node database/init.js",
+    "db:init": "node -e \"require('./database/db').Database.prototype.initialize ? new (require('./database/db').Database)().initialize().then(()=>console.log('DB ready')).catch(e=>{console.error(e);process.exit(1)}) : console.log('no init')\"",
     "credentials:setup": "node utils/credential-manager.js setup"
   },
   "dependencies": {
