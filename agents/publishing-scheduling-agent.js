@@ -9,6 +9,7 @@ class PublishingSchedulingAgent {
     this.credentials = credentials;
     this.logger = new Logger('PublishingScheduling');
     this.youtube = null;
+    this.youtubeReady = false;
     this.publishQueue = [];
   }
 
@@ -23,10 +24,11 @@ class PublishingSchedulingAgent {
     try {
       const auth = this.credentials.getYouTubeAuth();
       this.youtube = google.youtube({ version: 'v3', auth });
+      this.youtubeReady = true;
       this.logger.info('YouTube API initialized');
     } catch (error) {
-      this.logger.error('Failed to initialize YouTube API:', error);
-      throw error;
+      this.youtubeReady = false;
+      this.logger.warn('YouTube API NOT initialized (no tokens) — staging-only mode. Log in via OAuth to enable publishing.');
     }
   }
 
@@ -73,6 +75,10 @@ class PublishingSchedulingAgent {
   }
 
   async publishContent(contentId) {
+    if (!this.youtubeReady) {
+      this.logger.warn(`Publish blocked: YouTube not authorized (no tokens). Run OAuth login first.`);
+      throw new Error('YouTube not authorized — staging only');
+    }
     try {
       this.logger.info(`Publishing content: ${contentId}`);
       
@@ -204,6 +210,10 @@ class PublishingSchedulingAgent {
   }
 
   async processPublishQueue() {
+    if (!this.youtubeReady) {
+      this.logger.info('Publish queue processing skipped — YouTube not authorized (staging-only mode).');
+      return 0;
+    }
     this.logger.info('Processing publish queue...');
     
     const now = new Date();

@@ -23,10 +23,11 @@ class AnalyticsOptimizationAgent {
       const auth = this.credentials.getYouTubeAuth();
       this.youtubeAnalytics = google.youtubeAnalytics({ version: 'v2', auth });
       this.youtube = google.youtube({ version: 'v3', auth });
+      this.analyticsReady = true;
       this.logger.info('YouTube Analytics API initialized');
     } catch (error) {
-      this.logger.error('Failed to initialize Analytics API:', error);
-      throw error;
+      this.analyticsReady = false;
+      this.logger.warn('YouTube Analytics NOT initialized (no tokens) — analytics features disabled until OAuth login.');
     }
   }
 
