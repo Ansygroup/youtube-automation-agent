@@ -19,9 +19,9 @@ class ModernAuth {
     try {
       const credentials = JSON.parse(fs.readFileSync(this.credentialsPath));
       
-      // Use a random high port to avoid conflicts
-      const port = 8000 + Math.floor(Math.random() * 1000);
-      const redirectUri = `http://localhost:${port}/callback`;
+      // Use the registered redirect URI (must match Google Cloud Console)
+      const port = 8080;
+      const redirectUri = `http://localhost:${port}/oauth2callback`;
       
       const oauth2Client = new google.auth.OAuth2(
         credentials.youtube.client_id,
